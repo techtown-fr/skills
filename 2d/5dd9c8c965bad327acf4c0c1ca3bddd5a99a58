@@ -1,0 +1,61 @@
+skills/techready-brand-guidelines/templates/style.css
+  s_7141e1d3e99db0::t_198a7d517812c3 1-149
+skills/umami-create-website/scripts/create-website.sh
+  s_7141e1d3e99db0::t_198a7d517812c3 1-230
+skills/umami-create-website/SKILL.md
+  s_7141e1d3e99db0::t_037dca1c1cc000 16-17
+  s_7141e1d3e99db0::t_fe0e059ef869af 52-54,57,68
+  s_7141e1d3e99db0::t_198a7d517812c3 1-15,18-51,55-56,58-67,69-99
+skills/linkedin-post-creator-techtown/SKILL.md
+  s_7141e1d3e99db0::t_198a7d517812c3 1-2,4,8-11,13-14,17-19,21,23-37,40,45,57-59,61-80,83,85-97,99-102
+  s_7141e1d3e99db0::t_b9acd40f4b739d 3,5-7,12,15-16,20,22,38-39,41-44,46-56,60,81-82,84,98
+skills/techready-brand-guidelines/references/share-visuals.md
+  s_7141e1d3e99db0::t_198a7d517812c3 1-72
+skills/techready-brand-guidelines/templates/theme.ts
+  s_7141e1d3e99db0::t_198a7d517812c3 1-90
+skills/umami-upgrade/SKILL.md
+  s_7141e1d3e99db0::t_198a7d517812c3 1-15,18-123
+  s_7141e1d3e99db0::t_23c5a73c8ba06f 16-17
+skills/gcp-wif-cicd/templates/deploy-cloudrun.yml
+  s_7141e1d3e99db0::t_198a7d517812c3 1-94
+skills/techready-brand-guidelines/references/components.md
+  s_7141e1d3e99db0::t_198a7d517812c3 1-446
+README.md
+  s_7141e1d3e99db0::t_3b465c20f81dfb 7-8,10-16,72
+skills/gcp-wif-cicd/templates/deploy-firebase.yml
+  s_7141e1d3e99db0::t_198a7d517812c3 1-109
+skills/techready-brand-guidelines/assets/techready-logo.svg
+  s_7141e1d3e99db0::t_198a7d517812c3 1-4
+skills/linkedin-post-creator-techtown/references/examples.md
+  s_7141e1d3e99db0::t_198a7d517812c3 1-49
+skills/techready-brand-guidelines/README.md
+  s_7141e1d3e99db0::t_198a7d517812c3 1-19
+skills/techready-brand-guidelines/references/motion.md
+  s_7141e1d3e99db0::t_198a7d517812c3 1-157
+skills/techready-brand-guidelines/LICENSE.txt
+  s_7141e1d3e99db0::t_020da679792ad6 1-23
+skills/techready-brand-guidelines/SKILL.md
+  s_7141e1d3e99db0::t_198a7d517812c3 1-6,8-195
+  s_7141e1d3e99db0::t_b12fc59a7f9b34 7
+skills/gcp-wif-cicd/SKILL.md
+  s_7141e1d3e99db0::t_75a693bf2e6d78 13-15
+  s_7141e1d3e99db0::t_198a7d517812c3 1-12,16-418
+skills/gcp-wif-cicd/scripts/setup-cicd.sh
+  s_7141e1d3e99db0::t_198a7d517812c3 1-99
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "2d5dd9c8c965bad327acf4c0c1ca3bddd5a99a58",
+  "prompts": {},
+  "sessions": {
+    "s_7141e1d3e99db0": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "b526efa9-a622-4457-ab6f-836c19ff9150",
+        "model": "headless"
+      },
+      "human_author": "Julien Landuré <julien.landure@gmail.com>"
+    }
+  }
+}
