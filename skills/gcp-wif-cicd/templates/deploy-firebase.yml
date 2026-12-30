@@ -1,0 +1,109 @@
+# Firebase Hosting: preview channel per PR, live on main. Hosting runs as
+# github-actions@ (any branch); rules run as github-actions-main@ (main only),
+# because their roles reach production data. Replace <PROJECT_ID>.
+name: CI/CD - Build and Deploy to Firebase
+
+on:
+  push:
+    branches: ["main"]
+    paths-ignore:
+      - "backend/**"
+      - ".github/workflows/deploy-backend.yml"
+  pull_request:
+    branches: ["main"]
+    paths-ignore:
+      - "backend/**"
+      - ".github/workflows/deploy-backend.yml"
+
+permissions:
+  contents: read
+  pull-requests: write
+  id-token: write
+  checks: write
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-deploy:
+    # vars.RUNNER switches every job to the GCP self-hosted runner once the
+    # GitHub Actions minutes run out; unset, it stays on GitHub-hosted runners.
+    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Use Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: 24 # match package.json "engines"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Test
+        run: npm test --if-present
+
+      - name: Build
+        run: npm run build
+
+      - name: Authenticate to Google Cloud
+        id: auth
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3
+        with:
+          # Set project_id explicitly so gcloud / firebase-tools never pick up
+          # another project from the environment.
+          project_id: <PROJECT_ID>
+          workload_identity_provider: "projects/690787741524/locations/global/workloadIdentityPools/github/providers/github"
+          service_account: "github-actions@<PROJECT_ID>.iam.gserviceaccount.com"
+
+      # action-hosting-deploy expects a key JSON: hand it the federated
+      # credentials file produced by the auth step (no long-lived key).
+      - name: Export federated identity credentials to env
+        run: |
+          CREDENTIALS_PATH="${{ steps.auth.outputs.credentials_file_path }}"
+          SERVICE_ACCOUNT_KEY="$(tr -d '\n' < "$CREDENTIALS_PATH")"
+          echo "SERVICE_ACCOUNT_KEY=$SERVICE_ACCOUNT_KEY" >> "$GITHUB_ENV"
+
+      # Optional, delete both steps if the repo deploys no rules. RTDB needs
+      # roles/firebasedatabase.admin in main_only_roles; Firestore needs
+      # roles/firebaserules.admin + roles/datastore.indexAdmin there, and
+      # "--only firestore:rules,firestore:indexes". No exported variables, so
+      # the Hosting steps below keep the github-actions account.
+      - name: Authenticate to Google Cloud (main only)
+        id: auth_main
+        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3
+        with:
+          project_id: <PROJECT_ID>
+          workload_identity_provider: "projects/690787741524/locations/global/workloadIdentityPools/github/providers/github"
+          service_account: "github-actions-main@<PROJECT_ID>.iam.gserviceaccount.com"
+          export_environment_variables: false
+
+      - name: Deploy database rules
+        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+        env:
+          GOOGLE_APPLICATION_CREDENTIALS: ${{ steps.auth_main.outputs.credentials_file_path }}
+        run: npx --yes firebase-tools@15.35.0 deploy --only database --project <PROJECT_ID> --non-interactive
+
+      # Preview deploys on pull requests (PR comment with the URL)
+      - name: Deploy Preview (Workload Identity)
+        if: ${{ github.event_name == 'pull_request' }}
+        uses: FirebaseExtended/action-hosting-deploy@500ac625ca2dd40cbd15f7659af953801858032a # v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: "${{ env.SERVICE_ACCOUNT_KEY }}"
+          projectId: <PROJECT_ID>
+          channelId: preview-${{ github.event.pull_request.number }}
+
+      # Live deploys on push to main
+      - name: Deploy to Live (Workload Identity)
+        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+        uses: FirebaseExtended/action-hosting-deploy@500ac625ca2dd40cbd15f7659af953801858032a # v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: "${{ env.SERVICE_ACCOUNT_KEY }}"
+          projectId: <PROJECT_ID>
+          channelId: live

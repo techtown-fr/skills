@@ -1,0 +1,149 @@
+/* TechReady design tokens — copy into your project.
+ * Classic = live techready.live (mirrors src/layouts/Layout.astro :root).
+ * Stage   = dark editorial direction; opt in with <html data-theme="stage">
+ *           or class="theme-stage" on a wrapper.
+ */
+@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap");
+
+:root {
+  /* ---------- Font ---------- */
+  --font-family: 'Poppins', system-ui, sans-serif;
+
+  /* ---------- Classic: blue ---------- */
+  --color-primary: #5271ff;
+  --color-primary-hover: #4560e6;
+  --color-primary-dark: #1e3a8a;
+  --color-blue-section: rgb(73, 80, 251);
+  --color-blue-royal: #4169E1;
+
+  /* ---------- Red (both modes) ---------- */
+  --color-red: #ff5252;
+  --color-red-hover: #ff3838;
+  --color-accent: #FF6B6B;
+  --color-accent-light: #ff8585;
+
+  /* ---------- Classic: neutrals ---------- */
+  --color-bg-dark: #000000;
+  --color-bg-light: #f9f9f9;
+  --color-bg-lighter: #f8fafc;
+  --color-text-heading: #222;
+  --color-text-primary: #333;
+  --color-text-secondary: #555;
+  --color-text-muted: #888;
+  --color-border: #e2e8f0;
+  --color-divider: #eaeaea;
+
+  /* ---------- External brand ---------- */
+  --color-linkedin: #0072b1;
+
+  /* ---------- Spacing (4/8 scale) ---------- */
+  --space-25: 2px;
+  --space-50: 4px;
+  --space-75: 8px;
+  --space-100: 12px;
+  --space-200: 16px;
+  --space-300: 24px;
+  --space-400: 32px;
+  --space-500: 40px;
+  --space-600: 48px;
+  --space-700: 64px;
+  --space-800: 80px;
+  --space-900: 96px;
+
+  /* ---------- Radius ---------- */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-2xl: 32px;
+  --radius-full: 999px;
+
+  /* ---------- Layout ---------- */
+  --container-max: 1200px;
+  --measure: 680px;
+
+  /* ---------- Motion ---------- */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 0.3s;
+  --dur-base: 0.5s;
+  --dur-slow: 0.7s;
+
+  /* ---------- Classic elevation ---------- */
+  --shadow-card: 0 5px 15px rgba(0, 0, 0, 0.08);
+  --shadow-card-hover: 0 10px 25px rgba(0, 0, 0, 0.12);
+  --shadow-red-glow: 0 0 20px rgba(255, 82, 82, 0.3);
+
+  /* ---------- Texture ---------- */
+  --texture-noise-light: url('/noise-light.png');
+}
+
+/* ================= Stage (dark editorial) ================= */
+[data-theme="stage"],
+.theme-stage {
+  color-scheme: dark;
+
+  --color-stage-bg: #000000;
+  --color-surface-1: #181818;
+  --color-surface-2: #1F1F1F;
+  --color-surface-3: #272727;
+  --color-line: #272727;
+  --color-line-soft: #1F1F1F;
+
+  --color-ink: #F5F5F3;
+  --color-ink-soft: #B8B6AF;
+  --color-ink-mute: #86847D;
+
+  --color-red-soft: #ff8585;
+  --color-red-dim: rgba(255, 82, 82, 0.14);
+  --color-red-line: rgba(255, 82, 82, 0.35);
+  --color-red-line-strong: rgba(255, 82, 82, 0.45);
+  /* Dark ink on red: ~6:1. White on #ff5252 is only ~3.2:1. */
+  --color-on-red: #0C0C0A;
+
+  --glass-bg: rgba(18, 18, 18, 0.62);
+  --glass-bg-strong: rgba(10, 10, 10, 0.82);
+  --glass-line: rgba(255, 255, 255, 0.07);
+  --ghost-line: rgba(255, 255, 255, 0.14);
+  --ghost-line-hover: rgba(255, 255, 255, 0.3);
+
+  --glow-red: radial-gradient(ellipse at center, rgba(255, 82, 82, 0.08), rgba(255, 82, 82, 0) 62%);
+  --text-gradient: linear-gradient(100deg, #FFFFFF, #9B9B9B);
+
+  --container-max: 1120px;
+
+  background: var(--color-stage-bg);
+  color: var(--color-ink);
+  font-family: var(--font-family);
+  font-size: 16px;
+  line-height: 24px;
+  -webkit-font-smoothing: antialiased;
+}
+
+[data-theme="stage"] ::selection,
+.theme-stage ::selection {
+  background: var(--color-red-dim);
+  color: var(--color-red-soft);
+}
+
+[data-theme="stage"] :focus-visible,
+.theme-stage :focus-visible {
+  outline: 2px solid var(--color-red);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* Shared Classic helper: blue sections always carry the noise texture */
+.section-blue-noise {
+  background-color: var(--color-blue-section);
+  background-image: var(--texture-noise-light);
+  background-repeat: repeat;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
