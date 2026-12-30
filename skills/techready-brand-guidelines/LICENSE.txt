@@ -1,0 +1,23 @@
+# License
+
+This project uses a dual license structure.
+
+## Brand Assets - Proprietary
+
+© 2026 TechTown. All Rights Reserved.
+
+The following elements are proprietary to TechTown and may not be used, reproduced,
+or distributed without explicit written permission:
+
+- TechReady logos and brand marks
+- Color palette definitions specific to TechReady
+- Typography guidelines and font usage specifications
+- Component designs and visual identity elements
+- Any content in the `assets/` directory
+
+Unauthorized use of TechReady brand assets is strictly prohibited.
+
+## Skill Structure - MIT License
+
+The skill structure, documentation format, and instructional content
+(excluding brand assets) are available under the MIT License.

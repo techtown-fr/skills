@@ -4,9 +4,16 @@ A collection of reusable agent skills for TechTown projects.
 
 ## Available Skills
 
-| Skill                                                         | Description                                 |
-| ------------------------------------------------------------- | ------------------------------------------- |
+| Skill | Description |
+| ----- | ----------- |
 | [techtown-brand-guidelines](skills/techtown-brand-guidelines) | TechTown brand and design system guidelines |
+| [techready-brand-guidelines](skills/techready-brand-guidelines) | TechReady conference brand and design system |
+| [gcp-wif-cicd](skills/gcp-wif-cicd) | Keyless GitHub Actions deploys to Firebase Hosting or Cloud Run |
+| [umami-upgrade](skills/umami-upgrade) | Upgrade TechTown self-hosted Umami through Terraform |
+| [umami-create-website](skills/umami-create-website) | Create or reuse an Umami website and return its tracking snippet |
+| [linkedin-post-creator-techtown](skills/linkedin-post-creator-techtown) | LinkedIn posts for the TechTown company page |
+
+Claude Code plugins (Firebase deploy, Terraform, reporting, Astro scaffold) live in [techtown-fr/techtown-marketplace](https://github.com/techtown-fr/techtown-marketplace).
 
 ## Installation
 
@@ -62,3 +69,4 @@ Each skill has its own license. See the individual skill directories for details
 - [Agent Skills Specification](https://agentskills.io/)
 - [Skills CLI](https://github.com/vercel-labs/skills)
 - [Skills Directory](https://skills.sh/)
+- [TechTown Claude Code Marketplace](https://github.com/techtown-fr/techtown-marketplace)

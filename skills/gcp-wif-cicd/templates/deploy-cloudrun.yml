@@ -1,0 +1,94 @@
+# Cloud Run from source as github-actions-main@ (main only: a rerun from another
+# branch fails at auth). Provider and account inline, no GCP secret; no
+# env/secret/resource flags, so the service keeps its config. Set GCP_PROJECT_ID.
+name: CI/CD - Deploy backend to Cloud Run
+
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - "backend/**"
+      - ".github/workflows/deploy-backend.yml"
+  pull_request:
+    branches: ["main"]
+    paths:
+      - "backend/**"
+      - ".github/workflows/deploy-backend.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: deploy-backend-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  GCP_PROJECT_ID: <PROJECT_ID>
+  GCP_REGION: europe-west1
+  SERVICE: my-service
+  SOURCE_DIR: backend
+
+jobs:
+  validate:
+    if: github.event_name == 'pull_request'
+    # No GCP access from pull requests: a Cloud Build would run as the
+    # project's compute account, which holds run.admin. GitHub-hosted on
+    # purpose: the self-hosted runner (vars.RUNNER) has no Docker daemon.
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      # Add the backend's install/test steps here if it has any.
+
+      - name: Build the container
+        run: docker build "$SOURCE_DIR"
+
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3
+        with:
+          # Set project_id explicitly: the auth action exports
+          # CLOUDSDK_CORE_PROJECT / GOOGLE_CLOUD_PROJECT, which take precedence
+          # over --project for the API-enablement pre-check.
+          project_id: ${{ env.GCP_PROJECT_ID }}
+          workload_identity_provider: "projects/690787741524/locations/global/workloadIdentityPools/github/providers/github"
+          # Impersonable from main only (techtown-infra, modules/github_actions_ci).
+          service_account: github-actions-main@${{ env.GCP_PROJECT_ID }}.iam.gserviceaccount.com
+
+      - name: Set up Cloud SDK
+        uses: google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db # v3
+        with:
+          project_id: ${{ env.GCP_PROJECT_ID }}
+
+      - name: Deploy to Cloud Run (from source)
+        # --no-invoker-iam-check makes the service public WITHOUT an `allUsers`
+        # IAM binding (required when the org policy
+        # constraints/iam.managed.allowedPolicyMembers blocks public members).
+        # No --set-env-vars, --set-secrets, --service-account or resource flags:
+        # a new deploy keeps the service's secrets, runtime account and limits.
+        run: |
+          gcloud run deploy "$SERVICE" \
+            --source "$SOURCE_DIR" \
+            --project "$GCP_PROJECT_ID" \
+            --region "$GCP_REGION" \
+            --no-invoker-iam-check \
+            --update-labels "managed-by=github-actions,commit-sha=${GITHUB_SHA}"
+
+      - name: Smoke test
+        run: |
+          url=$(gcloud run services describe "$SERVICE" \
+            --region "$GCP_REGION" \
+            --project "$GCP_PROJECT_ID" \
+            --format 'value(status.url)')
+          curl --fail --show-error --retry 5 --retry-delay 3 --retry-all-errors "$url/health"
